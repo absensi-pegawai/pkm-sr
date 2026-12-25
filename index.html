@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Absensi">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>Absensi Pegawai</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      overflow: hidden;
+      background: #0f766e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #f1f5f9;
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #0f766e 0%, #0f172a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    .ring {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.22);
+      border-top-color: #fff;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fallback-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+      opacity: 0.75;
+    }
+    .fallback-btn:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <img src="./icon.svg" alt="Logo" width="60" height="60" style="border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,0.3);">
+    <div style="font-size:18px;font-weight:700;letter-spacing:0.2px;">Absensi Pegawai</div>
+    <div class="ring"></div>
+    <div style="font-size:12px;opacity:0.8;">Memuat aplikasi...</div>
+  </div>
+
+  <!-- GANTI URL DI BAWAH DENGAN URL WEB APP /exec GOOGLE APPS SCRIPT ANDA -->
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_ANDA/exec"
+    allow="geolocation *; camera *; microphone *; clipboard-write; fullscreen"
+    allowfullscreen
+    onload="document.getElementById('loader').classList.add('hide');">
+  </iframe>
+
+  <a
+    id="directLink"
+    class="fallback-btn"
+    href="https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_ANDA/exec"
+    target="_blank"
+    rel="noopener">
+    Buka Langsung
+  </a>
+
+  <script>
+    // Jika loader belum tertutup setelah 6 detik (mis. koneksi lambat), tetap buka frame
+    setTimeout(function() {
+      var l = document.getElementById('loader');
+      if (l) l.classList.add('hide');
+    }, 6000);
+  </script>
+</body>
+</html>
