@@ -843,7 +843,7 @@
       <div class="card">
         <h3 style="margin-bottom:12px;">Pengaturan Batas Waktu Datang &amp; Pulang</h3>
         <div id="jadwalSettingsWrap"></div>
-        <button type="button" class="btn-primary mt-2" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
+        <button id="btnSaveSettings" type="button" class="btn-primary mt-2" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
       </div>
     </section>
   </main>
@@ -1382,6 +1382,8 @@
     const btnP = document.getElementById('btnPulang');
     btnD.disabled = true;
     btnP.disabled = true;
+    if (mode === 'DATANG') btnD.textContent = 'Memproses...';
+    else btnP.textContent = 'Memproses...';
 
     const payload = {
       mode: mode,
@@ -1398,6 +1400,8 @@
       .withSuccessHandler(function(res) {
         btnD.disabled = false;
         btnP.disabled = false;
+        btnD.textContent = 'Absen Datang';
+        btnP.textContent = 'Absen Pulang';
         if (res.expired) { handleLogout(); showToast('Sesi berakhir, silakan login ulang.', 'err'); return; }
         if (!res.ok) { showToast(res.message, 'err'); return; }
         showToast(res.message, 'ok');
@@ -1412,6 +1416,8 @@
       .withFailureHandler(function(err) {
         btnD.disabled = false;
         btnP.disabled = false;
+        btnD.textContent = 'Absen Datang';
+        btnP.textContent = 'Absen Pulang';
         showToast('Error: ' + err.message, 'err');
       })
       .submitAbsensi(STATE.token, payload);
@@ -1674,8 +1680,8 @@
       NAMA_INSTANSI: document.getElementById('setNama').value.trim(),
       TIMEZONE: document.getElementById('setTz').value,
       RADIUS_METER: parseInt(document.getElementById('setRadius').value || '100', 10),
-      LAT_KANTOR: document.getElementById('setLat').value.trim(),
-      LNG_KANTOR: document.getElementById('setLng').value.trim(),
+      LAT_KANTOR: document.getElementById('setLat').value.trim().replace(/,/g, '.'),
+      LNG_KANTOR: document.getElementById('setLng').value.trim().replace(/,/g, '.'),
       TOLERANSI_AKURASI_GPS: parseInt(document.getElementById('setAkurasi').value || '150', 10),
       KUNCI_PERANGKAT: document.getElementById('setKunciDevice').checked,
       WAJIB_FOTO: document.getElementById('setWajibFoto').checked
@@ -1696,8 +1702,11 @@
       };
     });
 
+    const btnSave = document.getElementById('btnSaveSettings');
+    if (btnSave) { btnSave.disabled = true; btnSave.textContent = 'Menyimpan...'; }
     google.script.run
       .withSuccessHandler(function(res) {
+        if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Simpan Semua Pengaturan'; }
         if (!res.ok) { showToast(res.message, 'err'); return; }
         STATE.settings = res.settings;
         STATE.jadwal = res.jadwal;
@@ -1705,6 +1714,10 @@
         renderJenisSelector();
         updateGpsBadge();
         showToast(res.message, 'ok');
+      })
+      .withFailureHandler(function(err) {
+        if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Simpan Semua Pengaturan'; }
+        showToast('Gagal menyimpan: ' + err.message, 'err');
       })
       .saveSettings(STATE.token, newSettings, newJadwal);
   }
