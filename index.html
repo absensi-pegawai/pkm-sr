@@ -605,6 +605,7 @@
           <div class="flex-row">
             <button id="btnDatang" type="button" class="btn-primary" style="flex:1;padding:12px;" onclick="submitAbsen('DATANG')">Absen Datang</button>
             <button id="btnPulang" type="button" class="btn-danger" style="flex:1;padding:12px;" onclick="submitAbsen('PULANG')">Absen Pulang</button>
+            <button id="btnSubmitTunggal" type="button" class="btn-primary hidden" style="flex:1;padding:12px;" onclick="submitAbsen('DATANG')">Simpan Absen</button>
           </div>
         </div>
 
@@ -841,7 +842,10 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:12px;">Pengaturan Batas Waktu Datang &amp; Pulang</h3>
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:12px;">
+          <h3>Pengaturan Jenis Absensi &amp; Batas Waktu</h3>
+          <button type="button" class="btn-primary btn-sm" onclick="openJenisModal()">+ Tambah Jenis Absen</button>
+        </div>
         <div id="jadwalSettingsWrap"></div>
         <button id="btnSaveSettings" type="button" class="btn-primary mt-2" onclick="saveAllSettings()">Simpan Semua Pengaturan</button>
       </div>
@@ -938,6 +942,34 @@
   </div>
 </div>
 
+<div id="jenisModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('jenisModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Tambah Jenis Absensi Baru</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('jenisModal')">Tutup</button>
+    </div>
+    <form onsubmit="submitNewJenis(event)">
+      <div class="field"><label>Nama Jenis Absensi</label><input id="njLabel" placeholder="Contoh: Piket Pagi, Izin, Lembur" required></div>
+      <div class="flex-row mb-2">
+        <label class="check-inline"><input type="checkbox" id="njOnce" onchange="toggleNjTimes()"> Cukup 1× Absen</label>
+        <label class="check-inline"><input type="checkbox" id="njRad" checked> Wajib Radius</label>
+        <label class="check-inline"><input type="checkbox" id="njLh"> Lintas Hari</label>
+        <label class="check-inline"><input type="checkbox" id="njTel" checked> Hitung Telat</label>
+        <label class="check-inline"><input type="checkbox" id="njNote"> Wajib Catatan</label>
+      </div>
+      <div id="njTimesBox" class="grid-3 mb-2">
+        <div><label>Buka Datang</label><input type="time" id="njBd" value="06:00"></div>
+        <div><label>Batas Tepat Waktu</label><input type="time" id="njJm" value="07:30"></div>
+        <div><label>Tutup Datang</label><input type="time" id="njTd" value="10:30"></div>
+        <div><label>Buka Pulang</label><input type="time" id="njBp" value="13:00"></div>
+        <div><label>Jam Pulang Standar</label><input type="time" id="njJp" value="14:30"></div>
+        <div><label>Tutup Pulang</label><input type="time" id="njTp" value="18:00"></div>
+      </div>
+      <button id="btnAddJenis" type="submit" class="btn-primary btn-block">Simpan Jenis Baru</button>
+    </form>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -970,7 +1002,7 @@
     var actions = [
       'login', 'logout', 'getAppBootstrap', 'submitAbsensi', 'getMyHistory',
       'getAdminDashboard', 'getPegawaiList', 'savePegawai', 'resetDeviceBinding',
-      'saveSettings', 'changeMyPassword', 'getServerTime'
+      'saveSettings', 'addJenisAbsen', 'deleteJenisAbsen', 'changeMyPassword', 'getServerTime'
     ];
     var obj = {
       withSuccessHandler: function(s) { return makeGasApiRunner(s, fail); },
@@ -1113,6 +1145,7 @@
 
     startClock();
     renderJenisSelector();
+    renderJenisFilter();
     renderTodayStatus();
     refreshGPS();
     if (!data.todayStatus) {
@@ -1166,8 +1199,9 @@
     STATE.jadwal.filter(j => j.aktif).forEach(function(j) {
       const div = document.createElement('div');
       div.className = 'jenis-item' + (STATE.selectedJenis === j.jenis ? ' selected' : '');
+      const isOnce = (j.sekaliSaja !== undefined ? !!j.sekaliSaja : (j.jenis === 'LEPAS' || j.jenis === 'SAKIT' || j.jenis === 'CUTI'));
       div.innerHTML = '<div class="j-name">' + escapeHtml(j.label) + '</div>' +
-        '<div class="j-time">' + j.bukaDatang + ' - ' + j.jamPulang + (j.lintasHari ? ' (+1h)' : '') + '</div>';
+        '<div class="j-time">' + (isOnce ? 'Cukup 1× absen' : (j.bukaDatang + ' - ' + j.jamPulang + (j.lintasHari ? ' (+1h)' : ''))) + '</div>';
       div.onclick = function() {
         STATE.selectedJenis = j.jenis;
         renderJenisSelector();
@@ -1177,14 +1211,35 @@
     });
     const active = STATE.jadwal.find(j => j.jenis === STATE.selectedJenis);
     const info = document.getElementById('jadwalInfoBox');
+    const btnD = document.getElementById('btnDatang');
+    const btnP = document.getElementById('btnPulang');
+    const btnS = document.getElementById('btnSubmitTunggal');
     if (active) {
-      info.innerHTML =
-        '<strong>Jadwal ' + escapeHtml(active.label) + ':</strong><br>' +
-        'Datang: <b>' + active.bukaDatang + ' – ' + active.tutupDatang + '</b> (Tepat waktu s.d. <b>' + active.jamMasuk + '</b>)<br>' +
-        'Pulang: <b>' + active.bukaPulang + ' – ' + active.tutupPulang + '</b> (Standar: <b>' + active.jamPulang + '</b>)' +
-        (active.lintasHari ? ' • <b>Lintas Hari</b>' : '') + '<br>' +
-        'Radius: <b>' + (active.wajibRadius ? 'Wajib dalam ' + STATE.settings.RADIUS_METER + 'm' : 'Bebas Lokasi') + '</b>' +
-        ' • Hitung Telat: <b>' + (active.hitungTelat ? 'Ya' : 'Tidak') + '</b>';
+      const isOnce = (active.sekaliSaja !== undefined ? !!active.sekaliSaja : (active.jenis === 'LEPAS' || active.jenis === 'SAKIT' || active.jenis === 'CUTI'));
+      if (isOnce) {
+        if (btnD) btnD.classList.add('hidden');
+        if (btnP) btnP.classList.add('hidden');
+        if (btnS) {
+          btnS.classList.remove('hidden');
+          btnS.textContent = 'Simpan Absen ' + active.label;
+        }
+        info.innerHTML =
+          '<strong>' + escapeHtml(active.label) + ':</strong><br>' +
+          'Cukup <b>1 kali absen saja</b> (tidak ada absen datang dan absen pulang).<br>' +
+          'Radius: <b>' + (active.wajibRadius ? 'Wajib dalam ' + STATE.settings.RADIUS_METER + 'm' : 'Bebas Lokasi') + '</b>' +
+          ' • Hitung Telat: <b>' + (active.hitungTelat ? 'Ya' : 'Tidak') + '</b>';
+      } else {
+        if (btnD) btnD.classList.remove('hidden');
+        if (btnP) btnP.classList.remove('hidden');
+        if (btnS) btnS.classList.add('hidden');
+        info.innerHTML =
+          '<strong>Jadwal ' + escapeHtml(active.label) + ':</strong><br>' +
+          'Datang: <b>' + active.bukaDatang + ' – ' + active.tutupDatang + '</b> (Tepat waktu s.d. <b>' + active.jamMasuk + '</b>)<br>' +
+          'Pulang: <b>' + active.bukaPulang + ' – ' + active.tutupPulang + '</b> (Standar: <b>' + active.jamPulang + '</b>)' +
+          (active.lintasHari ? ' • <b>Lintas Hari</b>' : '') + '<br>' +
+          'Radius: <b>' + (active.wajibRadius ? 'Wajib dalam ' + STATE.settings.RADIUS_METER + 'm' : 'Bebas Lokasi') + '</b>' +
+          ' • Hitung Telat: <b>' + (active.hitungTelat ? 'Ya' : 'Tidak') + '</b>';
+      }
     }
   }
 
@@ -1380,8 +1435,10 @@
 
     const btnD = document.getElementById('btnDatang');
     const btnP = document.getElementById('btnPulang');
+    const btnS = document.getElementById('btnSubmitTunggal');
     btnD.disabled = true;
     btnP.disabled = true;
+    if (btnS) { btnS.disabled = true; btnS.textContent = 'Menyimpan...'; }
     if (mode === 'DATANG') btnD.textContent = 'Memproses...';
     else btnP.textContent = 'Memproses...';
 
@@ -1402,6 +1459,7 @@
         btnP.disabled = false;
         btnD.textContent = 'Absen Datang';
         btnP.textContent = 'Absen Pulang';
+        if (btnS) { btnS.disabled = false; const act = STATE.jadwal.find(j => j.jenis === STATE.selectedJenis); btnS.textContent = 'Simpan Absen ' + (act ? act.label : ''); }
         if (res.expired) { handleLogout(); showToast('Sesi berakhir, silakan login ulang.', 'err'); return; }
         if (!res.ok) { showToast(res.message, 'err'); return; }
         showToast(res.message, 'ok');
@@ -1418,6 +1476,7 @@
         btnP.disabled = false;
         btnD.textContent = 'Absen Datang';
         btnP.textContent = 'Absen Pulang';
+        if (btnS) { btnS.disabled = false; const act = STATE.jadwal.find(j => j.jenis === STATE.selectedJenis); btnS.textContent = 'Simpan Absen ' + (act ? act.label : ''); }
         showToast('Error: ' + err.message, 'err');
       })
       .submitAbsensi(STATE.token, payload);
@@ -1644,13 +1703,19 @@
     wrap.innerHTML = STATE.jadwal.map(function(j, idx) {
       return '<div style="border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:10px;background:#f8fafc;">' +
         '<div class="flex-row" style="justify-content:space-between;margin-bottom:8px;">' +
-          '<strong>' + escapeHtml(j.label) + ' <span class="text-sm text-muted">(' + j.jenis + ')</span></strong>' +
-          '<div class="flex-row">' +
-            '<label class="check-inline"><input type="checkbox" id="jw_rad_' + idx + '" ' + (j.wajibRadius ? 'checked' : '') + '> Wajib Radius</label>' +
-            '<label class="check-inline"><input type="checkbox" id="jw_lh_' + idx + '" ' + (j.lintasHari ? 'checked' : '') + '> Lintas Hari</label>' +
-            '<label class="check-inline"><input type="checkbox" id="jw_tel_' + idx + '" ' + (j.hitungTelat ? 'checked' : '') + '> Hitung Telat</label>' +
-            '<label class="check-inline"><input type="checkbox" id="jw_akt_' + idx + '" ' + (j.aktif ? 'checked' : '') + '> Aktif</label>' +
+          '<div class="flex-row" style="flex:1;min-width:180px;">' +
+            '<input type="text" id="jw_lbl_' + idx + '" value="' + escapeHtml(j.label) + '" style="max-width:190px;font-weight:700;padding:6px 10px;">' +
+            '<span class="text-sm text-muted">(' + escapeHtml(j.jenis) + ')</span>' +
           '</div>' +
+          '<button type="button" class="btn-outline btn-sm" style="color:var(--err);border-color:#fecaca;" onclick="removeJenis(\'' + escapeHtml(j.jenis) + '\', \'' + escapeHtml(j.label) + '\')">Hapus</button>' +
+        '</div>' +
+        '<div class="flex-row" style="margin-bottom:8px;">' +
+          '<label class="check-inline"><input type="checkbox" id="jw_once_' + idx + '" ' + (j.sekaliSaja ? 'checked' : '') + '> 1× Absen</label>' +
+          '<label class="check-inline"><input type="checkbox" id="jw_note_' + idx + '" ' + (j.wajibCatatan ? 'checked' : '') + '> Wajib Catatan</label>' +
+          '<label class="check-inline"><input type="checkbox" id="jw_rad_' + idx + '" ' + (j.wajibRadius ? 'checked' : '') + '> Wajib Radius</label>' +
+          '<label class="check-inline"><input type="checkbox" id="jw_lh_' + idx + '" ' + (j.lintasHari ? 'checked' : '') + '> Lintas Hari</label>' +
+          '<label class="check-inline"><input type="checkbox" id="jw_tel_' + idx + '" ' + (j.hitungTelat ? 'checked' : '') + '> Hitung Telat</label>' +
+          '<label class="check-inline"><input type="checkbox" id="jw_akt_' + idx + '" ' + (j.aktif ? 'checked' : '') + '> Aktif</label>' +
         '</div>' +
         '<div class="grid-3">' +
           '<div><label>Buka Datang</label><input type="time" id="jw_bd_' + idx + '" value="' + j.bukaDatang + '"></div>' +
@@ -1689,6 +1754,9 @@
     const newJadwal = STATE.jadwal.map(function(j, idx) {
       return {
         jenis: j.jenis,
+        label: document.getElementById('jw_lbl_' + idx).value.trim() || j.label,
+        sekaliSaja: document.getElementById('jw_once_' + idx).checked,
+        wajibCatatan: document.getElementById('jw_note_' + idx).checked,
         bukaDatang: document.getElementById('jw_bd_' + idx).value,
         jamMasuk: document.getElementById('jw_jm_' + idx).value,
         tutupDatang: document.getElementById('jw_td_' + idx).value,
@@ -1712,6 +1780,8 @@
         STATE.jadwal = res.jadwal;
         document.getElementById('headerInstansi').textContent = STATE.settings.NAMA_INSTANSI;
         renderJenisSelector();
+        renderJenisFilter();
+        renderSettingsForm();
         updateGpsBadge();
         showToast(res.message, 'ok');
       })
@@ -1743,6 +1813,87 @@
         if (res.ok) closeModal('passwordModal');
       })
       .changeMyPassword(STATE.token, document.getElementById('pwOld').value, document.getElementById('pwNew').value);
+  }
+
+
+  function renderJenisFilter() {
+    const sel = document.getElementById('fltJenis');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Semua Jenis</option>' +
+      STATE.jadwal.map(j => '<option value="' + escapeHtml(j.jenis) + '">' + escapeHtml(j.label) + '</option>').join('');
+    sel.value = prev;
+  }
+
+  function openJenisModal() {
+    document.getElementById('njLabel').value = '';
+    document.getElementById('njOnce').checked = false;
+    document.getElementById('njRad').checked = true;
+    document.getElementById('njLh').checked = false;
+    document.getElementById('njTel').checked = true;
+    document.getElementById('njNote').checked = false;
+    toggleNjTimes();
+    openModal('jenisModal');
+  }
+
+  function toggleNjTimes() {
+    const once = document.getElementById('njOnce').checked;
+    document.getElementById('njTimesBox').classList.toggle('hidden', once);
+    if (once) document.getElementById('njTel').checked = false;
+  }
+
+  function submitNewJenis(e) {
+    e.preventDefault();
+    const once = document.getElementById('njOnce').checked;
+    const payload = {
+      label: document.getElementById('njLabel').value.trim(),
+      sekaliSaja: once,
+      wajibRadius: document.getElementById('njRad').checked,
+      lintasHari: document.getElementById('njLh').checked,
+      hitungTelat: once ? false : document.getElementById('njTel').checked,
+      wajibCatatan: document.getElementById('njNote').checked,
+      bukaDatang: once ? '00:00' : document.getElementById('njBd').value,
+      jamMasuk: once ? '00:00' : document.getElementById('njJm').value,
+      tutupDatang: once ? '23:59' : document.getElementById('njTd').value,
+      bukaPulang: once ? '00:00' : document.getElementById('njBp').value,
+      jamPulang: once ? '00:00' : document.getElementById('njJp').value,
+      tutupPulang: once ? '23:59' : document.getElementById('njTp').value
+    };
+    const btn = document.getElementById('btnAddJenis');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = 'Simpan Jenis Baru';
+        if (!res.ok) { showToast(res.message, 'err'); return; }
+        STATE.jadwal = res.jadwal;
+        renderJenisSelector();
+        renderJenisFilter();
+        renderSettingsForm();
+        closeModal('jenisModal');
+        showToast(res.message, 'ok');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = 'Simpan Jenis Baru';
+        showToast('Gagal menambah jenis: ' + err.message, 'err');
+      })
+      .addJenisAbsen(STATE.token, payload);
+  }
+
+  function removeJenis(key, label) {
+    if (!confirm('Hapus jenis absensi "' + label + '"? Riwayat absensi lama tetap tersimpan aman.')) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res.ok) { showToast(res.message, 'err'); return; }
+        STATE.jadwal = res.jadwal;
+        if (!STATE.jadwal.some(j => j.jenis === STATE.selectedJenis) && STATE.jadwal.length) {
+          STATE.selectedJenis = STATE.jadwal[0].jenis;
+        }
+        renderJenisSelector();
+        renderJenisFilter();
+        renderSettingsForm();
+        showToast(res.message, 'ok');
+      })
+      .deleteJenisAbsen(STATE.token, key);
   }
 
   function escapeHtml(s) {
