@@ -120,7 +120,7 @@
     .tab-btn.active {
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
     }
 
     /* Mobile Bottom Navigation */
@@ -182,7 +182,7 @@
     }
     button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(15,118,110,0.22); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-danger { background: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.2); }
     .btn-danger:hover:not(:disabled) { background: #b91c1c; }
@@ -217,7 +217,7 @@
     input:focus, select:focus, textarea:focus {
       background: #fff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
     }
     .field { margin-bottom: 12px; }
 
@@ -229,9 +229,9 @@
       justify-content: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.35), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(15, 118, 110, 0.45), transparent 48%),
-        linear-gradient(145deg, #0f172a 0%, #134e4a 100%);
+        radial-gradient(circle at 18% 20%, rgba(59, 130, 246, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(29, 78, 216, 0.45), transparent 48%),
+        linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
     }
     .login-card {
       width: 100%;
@@ -245,12 +245,12 @@
     .logo-badge {
       width: 62px; height: 62px;
       border-radius: 18px;
-      background: linear-gradient(140deg, var(--primary), var(--slate-900));
+      background: linear-gradient(140deg, #2563eb 0%, #1e3a8a 60%, #0f172a 100%);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 12px;
-      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.3);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
     }
     .login-title h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
     .login-title p { font-size: 13px; color: var(--muted); margin-top: 3px; }
@@ -342,7 +342,7 @@
       border-color: var(--primary);
       background: var(--primary-soft);
       color: var(--primary-dark);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     .jenis-item .j-name { font-size: 13px; font-weight: 700; }
     .jenis-item .j-time { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
@@ -738,9 +738,7 @@
         <!-- Panel Kontrol Absen -->
         <div class="card">
           <div class="sec-head"><span class="step-num">1</span> Pilih Jenis Absensi</div>
-          <div class="field" style="margin-bottom:10px;">
-            <select id="jenisSelect" onchange="onJenisChange(this.value)" style="font-weight:700;padding:11px 12px;background:#f8fafc;border:1.5px solid var(--border);"></select>
-          </div>
+          <div id="jenisGrid" class="jenis-grid"></div>
           <div id="jadwalInfoBox" class="text-sm" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:14px;"></div>
 
           <div class="sec-head"><span class="step-num">2</span> Verifikasi Lokasi (GPS)</div>
@@ -1507,13 +1505,15 @@
 
   function getEffectiveJadwalFE(j) {
     if (!j || j.jenis !== 'REGULER' || !STATE.settings) return j;
+    const baseLabel = 'Reguler';
+    j = Object.assign({}, j, { label: baseLabel });
     const tz = STATE.settings.TIMEZONE || 'Asia/Pontianak';
     const now = new Date(Date.now() + STATE.serverOffsetMs);
     let wk = '';
     try { wk = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(now); } catch (e) {}
     if (wk === 'Sat' && STATE.settings.JADWAL_SABTU_AKTIF) {
       return Object.assign({}, j, {
-        label: j.label + ' (Sabtu)',
+        hariKhusus: 'Sabtu',
         bukaDatang: STATE.settings.SABTU_BUKA_DATANG || '06:00',
         jamMasuk: STATE.settings.SABTU_JAM_MASUK || '07:30',
         tutupDatang: STATE.settings.SABTU_TUTUP_DATANG || '10:00',
@@ -1524,7 +1524,7 @@
     }
     if (wk === 'Fri' && STATE.settings.JADWAL_JUMAT_AKTIF) {
       return Object.assign({}, j, {
-        label: j.label + ' (Jumat)',
+        hariKhusus: 'Jumat',
         bukaDatang: STATE.settings.JUMAT_BUKA_DATANG || '06:00',
         jamMasuk: STATE.settings.JUMAT_JAM_MASUK || '07:30',
         tutupDatang: STATE.settings.JUMAT_TUTUP_DATANG || '10:00',
@@ -1544,19 +1544,20 @@
   }
 
   function renderJenisSelector() {
-    const sel = document.getElementById('jenisSelect');
+    const grid = document.getElementById('jenisGrid');
     const aktifList = STATE.jadwal.filter(j => j.aktif);
     if (!aktifList.some(j => j.jenis === STATE.selectedJenis) && aktifList.length) {
       STATE.selectedJenis = aktifList[0].jenis;
     }
-    if (sel) {
-      sel.innerHTML = aktifList.map(function(rawJ) {
+    if (grid) {
+      grid.innerHTML = aktifList.map(function(rawJ) {
         const j = getEffectiveJadwalFE(rawJ);
         const isOnce = (j.sekaliSaja !== undefined ? !!j.sekaliSaja : (j.jenis === 'LEPAS' || j.jenis === 'SAKIT' || j.jenis === 'CUTI'));
-        const suffix = isOnce ? ' (1× absen)' : (' (' + j.bukaDatang + '–' + j.jamPulang + (j.lintasHari ? ' +1h' : '') + ')');
-        return '<option value="' + escapeHtml(j.jenis) + '">' + escapeHtml(j.label) + suffix + '</option>';
+        const selectedCls = (j.jenis === STATE.selectedJenis) ? ' selected' : '';
+        return '<div class="jenis-item' + selectedCls + '" onclick="onJenisChange(\'' + escapeHtml(j.jenis) + '\')">' +
+          '<div class="j-name">' + escapeHtml(j.label) + '</div>' +
+        '</div>';
       }).join('');
-      sel.value = STATE.selectedJenis;
     }
     const active = getEffectiveJadwalFE(STATE.jadwal.find(j => j.jenis === STATE.selectedJenis));
     const info = document.getElementById('jadwalInfoBox');
@@ -1590,7 +1591,7 @@
         if (btnP) btnP.classList.remove('hidden');
         if (btnS) btnS.classList.add('hidden');
         info.innerHTML =
-          '<strong>Jadwal ' + escapeHtml(active.label) + ':</strong><br>' +
+          '<strong>Jadwal ' + escapeHtml(active.label) + (active.hariKhusus ? ' (' + active.hariKhusus + ')' : '') + '</strong> • Jam Kerja: <b>' + active.jamMasuk + ' – ' + active.jamPulang + (active.lintasHari ? ' (+1 hari)' : '') + '</b><br>' +
           'Datang: <b>' + active.bukaDatang + ' – ' + active.tutupDatang + '</b> (Tepat waktu s.d. <b>' + active.jamMasuk + '</b>)<br>' +
           'Pulang: <b>' + active.bukaPulang + ' – ' + active.tutupPulang + '</b> (Standar: <b>' + active.jamPulang + '</b>)' +
           (active.lintasHari ? ' • <b>Lintas Hari</b>' : '') + '<br>' +
