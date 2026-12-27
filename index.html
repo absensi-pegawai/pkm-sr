@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.json">
@@ -11,17 +11,17 @@
   <title>Absensi Pegawai</title>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #14b8a6;
-      --primary-soft: #f0fdfa;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
       --slate-900: #0f172a;
       --slate-800: #1e293b;
-      --bg: #f1f5f9;
+      --bg: #f0f4fa;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #dbe5f1;
       --ok: #15803d;
       --ok-bg: #dcfce7;
       --warn: #b45309;
@@ -257,7 +257,7 @@
     .device-note {
       font-size: 11px;
       color: var(--muted);
-      background: #f1f5f9;
+      background: #f0f4fa;
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 9px 12px;
@@ -277,7 +277,7 @@
       gap: 14px;
       background:
         radial-gradient(circle at 90% 10%, rgba(94, 234, 212, 0.25), transparent 42%),
-        linear-gradient(125deg, #0f172a 0%, #0f766e 100%);
+        linear-gradient(125deg, #0f172a 0%, #1d4ed8 100%);
       color: #fff;
       border-radius: 18px;
       padding: 20px 22px;
@@ -324,7 +324,7 @@
     .b-err { background: var(--err-bg); color: var(--err); }
     .b-info { background: var(--info-bg); color: var(--info); }
     .b-violet { background: var(--violet-bg); color: var(--violet); }
-    .b-gray { background: #e2e8f0; color: #334155; }
+    .b-gray { background: #dbe5f1; color: #334155; }
 
     /* Jenis Absen Selector */
     .jenis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -379,7 +379,7 @@
     .stat-card.c-warn { border-top-color: #f59e0b; }
     .stat-card.c-info { border-top-color: #2563eb; }
     .stat-card.c-violet { border-top-color: #7c3aed; }
-    .stat-card.c-teal { border-top-color: #0f766e; }
+    .stat-card.c-teal { border-top-color: #1d4ed8; }
     .stat-card.c-err { border-top-color: #dc2626; }
     .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 24px; font-weight: 800; margin-top: 3px; }
@@ -390,7 +390,7 @@
       height: 12px;
       border-radius: 999px;
       overflow: hidden;
-      background: #e2e8f0;
+      background: #dbe5f1;
       margin: 10px 0 8px;
     }
     .dist-seg { height: 100%; transition: width 0.4s ease; }
@@ -500,13 +500,13 @@
       display: flex; gap: 6px; margin-bottom: 18px;
     }
     .wiz-bar {
-      flex: 1; height: 6px; border-radius: 999px; background: #e2e8f0;
+      flex: 1; height: 6px; border-radius: 999px; background: #dbe5f1;
       transition: background 0.25s;
     }
-    .wiz-bar.done { background: #0f766e; }
-    .wiz-bar.active { background: #14b8a6; }
+    .wiz-bar.done { background: #1d4ed8; }
+    .wiz-bar.active { background: #3b82f6; }
     .wiz-step-label {
-      font-size: 0.78rem; font-weight: 700; color: #0f766e;
+      font-size: 0.78rem; font-weight: 700; color: #1d4ed8;
       text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
     }
     .wiz-title { font-size: 1.04rem; font-weight: 700; color: #0f172a; margin: 0 0 12px; }
@@ -515,15 +515,119 @@
     .wiz-footer {
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; margin-top: 20px; padding-top: 14px;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #dbe5f1;
     }
     .wiz-note {
-      background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
       padding: 10px 12px; border-radius: 10px; font-size: 0.83rem; margin-bottom: 12px;
     }
     .wiz-logo-preview {
-      max-height: 48px; border-radius: 8px; border: 1px solid #e2e8f0;
+      max-height: 48px; border-radius: 8px; border: 1px solid #dbe5f1;
       margin-top: 8px; display: none; background: #fff; padding: 3px;
+    }
+
+  
+    /* === TEMA BIRU ELEGAN (PREMIUM COMMERCIAL UI) === */
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --bg: #f0f4fa;
+      --border: #dbe5f1;
+    }
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(59,130,246,0.08), transparent 42%),
+        radial-gradient(circle at 92% 100%, rgba(30,58,138,0.07), transparent 40%),
+        #f0f4fa;
+    }
+    .login-wrap, #loginView {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(96,165,250,0.28), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(37,99,235,0.25), transparent 48%),
+        linear-gradient(145deg, #0b1930 0%, #172554 46%, #1e40af 100%) !important;
+    }
+    .login-card {
+      border-radius: 22px !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      box-shadow: 0 28px 65px rgba(2, 6, 23, 0.45) !important;
+      backdrop-filter: blur(8px);
+    }
+    .topbar, header.topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
+    }
+    .btn-light {
+      background: rgba(255,255,255,0.14) !important;
+      border: 1px solid rgba(255,255,255,0.26) !important;
+      color: #ffffff !important;
+      backdrop-filter: blur(6px);
+      transition: all 0.18s ease !important;
+    }
+    .btn-light:hover {
+      background: rgba(255,255,255,0.24) !important;
+      transform: translateY(-1px);
+    }
+    .card {
+      border-radius: 16px !important;
+      border: 1px solid #dbe5f1 !important;
+      box-shadow: 0 6px 22px rgba(30, 58, 138, 0.055) !important;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 10px 28px rgba(30, 58, 138, 0.085) !important;
+    }
+    .nav-tab.active, .tabs button.active, .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28) !important;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+      border: none !important;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.26) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 9px 22px rgba(29, 78, 216, 0.34) !important;
+    }
+    .btn-outline {
+      border-color: #bfdbfe !important;
+      color: #1d4ed8 !important;
+      background: #ffffff !important;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #eff6ff !important;
+      border-color: #60a5fa !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+      outline: none !important;
+    }
+    #pwaInstallBanner {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a) !important;
+      border: 1px solid rgba(147,197,253,0.3);
+    }
+    #pwaInstallBtn {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6) !important;
+      color: #0b1930 !important;
+    }
+    .wiz-card {
+      border-radius: 20px !important;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.42) !important;
+    }
+    .wiz-note {
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+      color: #1e3a8a !important;
+    }
+    table thead th {
+      background: #eff6ff;
+      color: #1e3a8a;
     }
 
   </style>
@@ -536,7 +640,7 @@
     <div class="login-title">
       <div class="logo-badge">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9" stroke="#5eead4"/>
+          <circle cx="12" cy="12" r="9" stroke="#93c5fd"/>
           <polyline points="12 7 12 12 15.5 14"/>
         </svg>
       </div>
@@ -555,7 +659,7 @@
       <button id="loginBtn" type="submit" class="btn-primary btn-block" style="padding:12px;">Masuk ke Aplikasi</button>
     </form>
     <div class="device-note">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" style="flex-shrink:0;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" style="flex-shrink:0;">
         <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
       </svg>
       <div><strong>Anti-Titip Absen Aktif</strong> • ID Perangkat:<br><span id="deviceIdPreview">-</span></div>
@@ -569,7 +673,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14" stroke="#fff"/>
           </svg>
         </div>
@@ -719,7 +823,7 @@
     <section id="tab-riwayat" class="hidden">
       
     
-    <div id="izMyStatusCard" class="card hidden" style="margin-bottom:14px;border-left:4px solid #0f766e;">
+    <div id="izMyStatusCard" class="card hidden" style="margin-bottom:14px;border-left:4px solid #1d4ed8;">
       <div class="flex-row" style="justify-content:space-between;margin-bottom:6px;">
         <h3 style="margin:0;">Status Pengajuan Cuti &amp; Sakit</h3>
         <span id="saldoCutiBadge" class="badge b-ok">Sisa Cuti</span>
@@ -793,7 +897,7 @@
           <div class="dist-seg" id="barOk" style="width:0%;background:#16a34a;"></div>
           <div class="dist-seg" id="barWarn" style="width:0%;background:#f59e0b;"></div>
           <div class="dist-seg" id="barInfo" style="width:0%;background:#2563eb;"></div>
-          <div class="dist-seg" id="barErr" style="width:0%;background:#e2e8f0;"></div>
+          <div class="dist-seg" id="barErr" style="width:0%;background:#dbe5f1;"></div>
         </div>
         <div class="legend">
           <span><span class="legend-dot" style="background:#16a34a;"></span>Tepat Waktu</span>
@@ -895,7 +999,7 @@
 
     <!-- ===== TAB: ADMIN PENGATURAN ===== -->
     <section id="tab-pengaturan" class="hidden">
-            <div class="card" style="border-color:#0f766e;background:#f0fdfa;">
+            <div class="card" style="border-color:#1d4ed8;background:#eff6ff;">
         <div class="flex-row" style="justify-content:space-between;margin-bottom:8px;">
           <h3>Status Lisensi Aplikasi</h3>
           <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn-outline" style="padding:4px 10px;font-size:0.78rem;" onclick="openSetupWizard()">Jalankan Wizard Awal</button><span id="licBadge" class="badge b-ok">Aktif</span></div>
@@ -2331,8 +2435,8 @@
     const per = (document.getElementById('fltStart').value || '-') + ' s.d. ' + (document.getElementById('fltEnd').value || '-');
     const win = window.open('', '_blank');
     if (!win) { showToast('Izinkan popup browser untuk mencetak laporan.', 'err'); return; }
-    win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rekap Absensi</title><style>@page{size:A4 landscape;margin:12mm;}body{font-family:Arial,sans-serif;color:#0f172a;}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px;}th,td{border:1px solid #334155;padding:6px;text-align:center;}th{background:#0f766e;color:#fff;}small{color:#475569;}</style></head><body>' +
-      '<div style="display:flex;align-items:center;border-bottom:2px solid #0f766e;padding-bottom:8px;">' + logo + '<div><h2 style="margin:0;">REKAPITULASI ABSENSI PEGAWAI</h2><div>' + escapeHtml(inst) + ' • Periode: ' + escapeHtml(per) + '</div></div></div>' +
+    win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Rekap Absensi</title><style>@page{size:A4 landscape;margin:12mm;}body{font-family:Arial,sans-serif;color:#0f172a;}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px;}th,td{border:1px solid #334155;padding:6px;text-align:center;}th{background:#1d4ed8;color:#fff;}small{color:#475569;}</style></head><body>' +
+      '<div style="display:flex;align-items:center;border-bottom:2px solid #1d4ed8;padding-bottom:8px;">' + logo + '<div><h2 style="margin:0;">REKAPITULASI ABSENSI PEGAWAI</h2><div>' + escapeHtml(inst) + ' • Periode: ' + escapeHtml(per) + '</div></div></div>' +
       '<table><thead><tr><th>No</th><th>Nama / NIP</th><th>Jabatan</th><th>Hadir</th><th>Kali Telat</th><th>Menit Telat</th><th>Dinas Luar</th><th>Piket Malam</th><th>Lepas</th><th>Sakit</th><th>Cuti</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<div style="margin-top:26px;text-align:right;font-size:12px;">Mengetahui,<br>Pimpinan / Kepala Instansi<br><br><br><br>__________________________</div>' +
       '<script>window.onload=function(){window.print();};<\/script></body></html>');
@@ -2480,7 +2584,7 @@
     google.script.run
       .withSuccessHandler(function(res) {
         msgEl.textContent = res.message || '';
-        msgEl.style.color = res.ok ? '#0f766e' : '#b91c1c';
+        msgEl.style.color = res.ok ? '#1d4ed8' : '#b91c1c';
         showToast(res.message || (res.ok ? 'Impor selesai.' : 'Impor gagal.'), res.ok ? 'ok' : 'err');
       })
       .withFailureHandler(function(err) {
@@ -2665,21 +2769,26 @@
   }
 
   function decideKoreksi(idKoreksi, decision) {
-    const label = decision === 'SETUJUI' ? 'Catatan persetujuan (opsional):' : 'Alasan penolakan:';
-    const note = prompt(label, '');
-    if (note === null) return;
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message || (res.ok ? 'Diproses.' : 'Gagal.'), res.ok ? 'ok' : 'err');
-        if (res.ok) {
-          loadAdminKoreksiQueue();
-          if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
-        }
-      })
-      .withFailureHandler(function(err) {
-        showToast('Error: ' + (err.message || err), 'err');
-      })
-      .processKoreksiPulang(STATE.token, idKoreksi, decision, note);
+    const isOk = decision === 'SETUJUI';
+    openDecisionModal(
+      isOk ? 'Setujui Lupa Absen Pulang' : 'Tolak Lupa Absen Pulang',
+      isOk ? 'Catatan persetujuan (opsional)' : 'Alasan penolakan',
+      isOk ? 'Setujui' : 'Tolak',
+      function(note) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            showToast(res.message || (res.ok ? 'Diproses.' : 'Gagal.'), res.ok ? 'ok' : 'err');
+            if (res.ok) {
+              loadAdminKoreksiQueue();
+              if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast('Error: ' + (err.message || err), 'err');
+          })
+          .processKoreksiPulang(STATE.token, idKoreksi, decision, note);
+      }
+    );
   }
 
 
@@ -2753,7 +2862,7 @@
         const sc = document.getElementById('izMyStatusCard'); if (!rows.length) { if (sc) sc.classList.add('hidden'); listEl.innerHTML = ''; return; } if (sc) sc.classList.remove('hidden');
         listEl.innerHTML = rows.map(function(x) {
           const bc = x.status === 'DISETUJUI' ? 'b-ok' : (x.status === 'DITOLAK' ? 'b-err' : 'b-warn');
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e2e8f0;">' +
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #dbe5f1;">' +
             '<div><strong>' + escapeHtml(x.jenis.replace('_', ' ')) + '</strong> (' + escapeHtml(x.tglMulai) + (x.tglSelesai !== x.tglMulai ? ' s.d. ' + escapeHtml(x.tglSelesai) : '') + ', ' + x.jumlahHari + ' hr) — ' + escapeHtml(x.alasan) +
             (x.lampiranUrl ? ' • <a href="' + escapeHtml(x.lampiranUrl) + '" target="_blank">Surat</a>' : '') + '</div>' +
             '<span class="badge ' + bc + '">' + escapeHtml(x.status) + '</span>' +
@@ -2841,17 +2950,23 @@
   }
 
   function decideIzin(idIzin, decision) {
-    const note = prompt(decision === 'SETUJUI' ? 'Catatan persetujuan (opsional):' : 'Alasan penolakan:', '');
-    if (note === null) return;
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message || (res.ok ? 'Diproses.' : 'Gagal.'), res.ok ? 'ok' : 'err');
-        if (res.ok) {
-          loadAdminIzinQueue();
-          if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
-        }
-      })
-      .processPengajuanIzin(STATE.token, idIzin, decision, note);
+    const isOk = decision === 'SETUJUI';
+    openDecisionModal(
+      isOk ? 'Setujui Pengajuan Cuti / Sakit' : 'Tolak Pengajuan Cuti / Sakit',
+      isOk ? 'Catatan persetujuan (opsional)' : 'Alasan penolakan',
+      isOk ? 'Setujui' : 'Tolak',
+      function(note) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            showToast(res.message || (res.ok ? 'Diproses.' : 'Gagal.'), res.ok ? 'ok' : 'err');
+            if (res.ok) {
+              loadAdminIzinQueue();
+              if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
+            }
+          })
+          .processPengajuanIzin(STATE.token, idIzin, decision, note);
+      }
+    );
   }
 
   function renderBelumAbsenCard(list) {
@@ -2992,23 +3107,7 @@
   }
 
 
-  function editGajiPegawai(idPegawai, nama, currentVal) {
-    const raw = prompt('Masukkan nominal Gaji/Tunjangan dasar (Rp) untuk ' + nama + ':\n(Isi 0 untuk memakai nominal Default dari Pengaturan)', String(currentVal || 0));
-    if (raw === null) return;
-    const nom = Math.max(0, Math.round(Number(String(raw).replace(/[^0-9]/g, '') || 0)));
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message || (res.ok ? 'Tersimpan.' : 'Gagal.'), res.ok ? 'ok' : 'err');
-        if (res.ok) {
-          if (typeof loadPegawaiList === 'function') loadPegawaiList();
-          if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
-        }
-      })
-      .withFailureHandler(function(err) {
-        showToast('Error: ' + (err.message || err), 'err');
-      })
-      .setGajiPegawai(STATE.token, idPegawai, nom);
-  }
+  
 
 
   function editGajiPegawaiById(idPegawai) { openGajiModalById(idPegawai); }
@@ -3126,6 +3225,34 @@
       setTimeout(function() { showPwaBanner(true); }, 1800);
     }
   })();
+
+
+  var _decCallback = null;
+
+  function openDecisionModal(title, label, btnText, cb) {
+    _decCallback = cb;
+    document.getElementById('decModalTitle').textContent = title || 'Konfirmasi';
+    document.getElementById('decModalLabel').textContent = label || 'Catatan (opsional)';
+    document.getElementById('decModalBtn').textContent = btnText || 'Proses';
+    document.getElementById('decModalNote').value = '';
+    document.getElementById('decisionModal').classList.remove('hidden');
+    setTimeout(function() {
+      const ta = document.getElementById('decModalNote');
+      if (ta) ta.focus();
+    }, 50);
+  }
+
+  function closeDecisionModal() {
+    _decCallback = null;
+    document.getElementById('decisionModal').classList.add('hidden');
+  }
+
+  function confirmDecisionModal() {
+    const note = document.getElementById('decModalNote').value.trim();
+    const cb = _decCallback;
+    closeDecisionModal();
+    if (typeof cb === 'function') cb(note);
+  }
 
 </script>
 
@@ -3248,7 +3375,7 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
         <button type="button" class="btn-outline" onclick="runWizCsvImport()">Impor Sekarang</button>
-        <span id="wizCsvMsg" class="text-sm" style="color:#0f766e;"></span>
+        <span id="wizCsvMsg" class="text-sm" style="color:#1d4ed8;"></span>
       </div>
     </div>
 
@@ -3325,8 +3452,30 @@
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-    <button type="button" id="pwaInstallBtn" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;background:#14b8a6;color:#0f172a;font-weight:700;" onclick="triggerPwaInstall()">Install</button>
+    <button type="button" id="pwaInstallBtn" class="btn-primary" style="padding:7px 12px;font-size:0.8rem;background:#3b82f6;color:#0f172a;font-weight:700;" onclick="triggerPwaInstall()">Install</button>
     <button type="button" aria-label="Tutup" style="background:transparent;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;padding:4px 6px;" onclick="dismissPwaBanner()">×</button>
+  </div>
+</div>
+
+
+<!-- Modal Konfirmasi Approval / Penolakan (Pengganti prompt() agar jalan di semua browser/WebView) -->
+<div id="decisionModal" class="wiz-overlay hidden" role="dialog" aria-modal="true">
+  <div class="wiz-card" style="max-width:420px;">
+    <div class="wiz-header">
+      <div>
+        <h2 id="decModalTitle">Konfirmasi Keputusan</h2>
+        <p id="decModalSub">Tambahkan catatan jika diperlukan.</p>
+      </div>
+      <button type="button" class="btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="closeDecisionModal()">Tutup</button>
+    </div>
+    <div class="field">
+      <label id="decModalLabel" for="decModalNote">Catatan (opsional)</label>
+      <textarea id="decModalNote" rows="3" placeholder="Tulis catatan atau alasan..." style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:0.9rem;"></textarea>
+    </div>
+    <div class="wiz-footer" style="justify-content:flex-end;">
+      <button type="button" class="btn-outline" onclick="closeDecisionModal()">Batal</button>
+      <button type="button" id="decModalBtn" class="btn-primary" onclick="confirmDecisionModal()">Proses</button>
+    </div>
   </div>
 </div>
 
