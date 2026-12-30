@@ -1010,26 +1010,6 @@
         </div>
       </div>
 
-      
-      <div class="card" id="multiLokasiCard" style="margin-top:16px;border-left:4px solid #0284c7;">
-        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px;">
-          <h3 style="margin:0;">Multi-Titik Lokasi Kerja (Geofencing Cabang / Pustu)</h3>
-          <button type="button" class="btn-outline btn-sm" onclick="captureNewLokasiGps()">Ambil GPS</button>
-        </div>
-        <p class="text-sm text-muted" style="margin-top:0;">Pegawai otomatis diterima jika berada di dalam radius salah satu titik aktif di bawah.</p>
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div class="field"><label>Nama Lokasi</label><input id="lokNama" type="text" placeholder="Misal: Pustu Sungai Duri"></div>
-          <div class="field"><label>Latitude</label><input id="lokLat" type="text" placeholder="-0.026330"></div>
-          <div class="field"><label>Longitude</label><input id="lokLng" type="text" placeholder="109.342504"></div>
-        </div>
-        <div class="flex-row" style="gap:10px;align-items:flex-end;margin-bottom:12px;">
-          <div class="field" style="flex:1;margin:0;"><label>Radius (meter)</label><input id="lokRadius" type="number" min="10" value="100"></div>
-          <button type="button" class="btn-primary" onclick="addNewLokasi()">Tambah Lokasi</button>
-        </div>
-        <div id="lokListWrap" class="text-sm">Memuat daftar lokasi...</div>
-      </div>
-
-
       <div class="card" id="potonganSettingCard" style="margin-top:16px;border-left:4px solid #7c3aed;">
         <div class="flex-row" style="justify-content:space-between;margin-bottom:8px;">
           <h3 style="margin:0;">Toleransi Telat &amp; Potongan Gaji / Tunjangan</h3>
@@ -1911,7 +1891,6 @@
   function loadAdminDashboard() {
     loadAdminKoreksiQueue();
     loadAdminIzinQueue();
-    loadLokasiManager();
     loadPotonganForm();
     const tbody = document.getElementById('adminRekapBody');
     tbody.innerHTML = '<tr><td colspan="9" class="text-muted">Memuat...</td></tr>';
@@ -2790,64 +2769,6 @@
           .processKoreksiPulang(STATE.token, idKoreksi, decision, note);
       }
     );
-  }
-
-
-  function loadLokasiManager() {
-    const wrap = document.getElementById('lokListWrap');
-    if (!wrap) return;
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (!res || !res.ok) return;
-        const list = res.data || [];
-        if (!list.length) { wrap.textContent = 'Belum ada lokasi tambahan.'; return; }
-        wrap.innerHTML = list.map(function(l) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #cbd5e1;">' +
-            '<div><strong>' + escapeHtml(l.nama) + '</strong> • Radius ' + escapeHtml(String(l.radius)) + 'm<br>' +
-            '<span class="text-muted">' + escapeHtml(String(l.lat)) + ', ' + escapeHtml(String(l.lng)) + '</span></div>' +
-            '<button type="button" class="btn-outline btn-sm" onclick="removeLokasi(\'' + escapeHtml(l.id) + '\')">Hapus</button>' +
-          '</div>';
-        }).join('');
-      })
-      .getLokasiList();
-  }
-
-  function captureNewLokasiGps() {
-    if (!navigator.geolocation) { showToast('Browser tidak mendukung GPS.', 'err'); return; }
-    navigator.geolocation.getCurrentPosition(function(pos) {
-      document.getElementById('lokLat').value = pos.coords.latitude.toFixed(6);
-      document.getElementById('lokLng').value = pos.coords.longitude.toFixed(6);
-      showToast('GPS berhasil diambil.', 'ok');
-    }, function(err) {
-      showToast('Gagal ambil GPS: ' + err.message, 'err');
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
-  }
-
-  function addNewLokasi() {
-    const nama = (document.getElementById('lokNama').value || '').trim();
-    const lat = (document.getElementById('lokLat').value || '').trim();
-    const lng = (document.getElementById('lokLng').value || '').trim();
-    const radius = Number(document.getElementById('lokRadius').value || 100);
-    if (!nama || !lat || !lng) { showToast('Isi nama, latitude, dan longitude lokasi.', 'err'); return; }
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message || (res.ok ? 'Tersimpan.' : 'Gagal.'), res.ok ? 'ok' : 'err');
-        if (res.ok) {
-          document.getElementById('lokNama').value = '';
-          loadLokasiManager();
-        }
-      })
-      .saveLokasi(STATE.token, { nama: nama, lat: lat, lng: lng, radius: radius, aktif: true });
-  }
-
-  function removeLokasi(id) {
-    if (!confirm('Hapus titik lokasi kerja ini?')) return;
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message || (res.ok ? 'Dihapus.' : 'Gagal.'), res.ok ? 'ok' : 'err');
-        if (res.ok) loadLokasiManager();
-      })
-      .deleteLokasi(STATE.token, id);
   }
 
   function loadMyIzinSection() {
