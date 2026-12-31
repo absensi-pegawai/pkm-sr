@@ -858,6 +858,7 @@
 
     <!-- ===== TAB: ADMIN REKAP ===== -->
     <section id="tab-rekap" class="hidden">
+      <div id="hariLiburBanner" class="card hidden" style="margin-bottom:14px;border-left:4px solid #dc2626;background:#fef2f2;"></div>
       <div class="grid-6 mb-2">
         <div class="stat-card c-ok">
           <div class="stat-label">Hadir Hari Ini</div>
@@ -1008,6 +1009,17 @@
           <div><label>Kode Aktivasi (Sekali Bayar / Langganan)</label><input id="licKey" type="text" placeholder="LIFE-... atau SUB-..."></div>
           <div style="display:flex;align-items:flex-end;"><button type="button" class="btn-primary btn-block" onclick="submitActivateLicense()">Aktifkan Lisensi</button></div>
         </div>
+      </div>
+
+      <div class="card" id="hariLiburCard" style="margin-top:16px;border-left:4px solid #dc2626;">
+        <h3 style="margin:0 0 6px;">Daftar Hari Libur / Cuti Bersama</h3>
+        <p class="text-sm text-muted" style="margin-top:0;">Hari Minggu terdeteksi otomatis. Tanggal di bawah ditandai sebagai <strong>Libur</strong> di rekap &amp; tidak masuk hitungan Belum Absen.</p>
+        <div class="flex-row" style="gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+          <div class="field" style="margin:0;min-width:155px;"><label>Tanggal</label><input id="liburTgl" type="date"></div>
+          <div class="field" style="margin:0;flex:1;min-width:180px;"><label>Keterangan Libur</label><input id="liburKet" type="text" placeholder="Contoh: Tahun Baru / Hari Raya"></div>
+          <button type="button" class="btn-primary" onclick="addHariLibur()">Tambah Libur</button>
+        </div>
+        <div id="liburListWrap" class="text-sm text-muted">Memuat daftar hari libur...</div>
       </div>
 
       <div class="card" id="potonganSettingCard" style="margin-top:16px;border-left:4px solid #7c3aed;">
@@ -1283,7 +1295,7 @@
     var actions = [
       'login', 'logout', 'getAppBootstrap', 'submitAbsensi', 'getMyHistory',
       'getAdminDashboard', 'getPegawaiList', 'savePegawai', 'resetDeviceBinding',
-      'saveSettings', 'addJenisAbsen', 'deleteJenisAbsen', 'activateLicense', 'importPegawaiCSV', 'completeSetupWizard', 'submitKoreksiPulang', 'getMyKoreksiList', 'getKoreksiList', 'processKoreksiPulang', 'adminKoreksiPulang', 'getLokasiList', 'saveLokasi', 'deleteLokasi', 'getMySaldoCuti', 'setSaldoCutiPegawai', 'submitPengajuanIzin', 'getMyIzinList', 'getIzinList', 'processPengajuanIzin', 'getPotonganSettings', 'savePotonganSettings', 'setGajiPegawai', 'changeMyPassword', 'getServerTime'
+      'saveSettings', 'addJenisAbsen', 'deleteJenisAbsen', 'activateLicense', 'importPegawaiCSV', 'completeSetupWizard', 'submitKoreksiPulang', 'getMyKoreksiList', 'getKoreksiList', 'processKoreksiPulang', 'adminKoreksiPulang', 'getLokasiList', 'saveLokasi', 'deleteLokasi', 'getMySaldoCuti', 'setSaldoCutiPegawai', 'submitPengajuanIzin', 'getMyIzinList', 'getIzinList', 'processPengajuanIzin', 'getPotonganSettings', 'savePotonganSettings', 'setGajiPegawai', 'getHariLiburList', 'saveHariLibur', 'deleteHariLibur', 'changeMyPassword', 'getServerTime'
     ];
     var obj = {
       withSuccessHandler: function(s) { return makeGasApiRunner(s, fail); },
@@ -1866,7 +1878,7 @@
           const fotoHtml = (r.fotoDatangUrl ? '<button class="btn-outline btn-sm" onclick="showPhoto(\'' + r.fotoDatangUrl + '\', \'Foto Datang ' + r.tanggal + '\')">Datang</button> ' : '') +
             (r.fotoPulangUrl ? '<button class="btn-outline btn-sm" onclick="showPhoto(\'' + r.fotoPulangUrl + '\', \'Foto Pulang ' + r.tanggal + '\')">Pulang</button>' : '');
           return '<tr>' +
-            '<td>' + escapeHtml(r.tanggal) + '</td>' +
+            '<td>' + escapeHtml(r.tanggal) + (r.tipeHari === 'MINGGU' ? '<br><span class="badge b-err" style="font-size:0.68rem;">Minggu</span>' : (r.tipeHari === 'LIBUR' ? '<br><span class="badge b-violet" style="font-size:0.68rem;">' + escapeHtml(r.labelHari || 'Libur') + '</span>' : '')) + '</td>' +
             '<td><span class="badge ' + badgeClassForJenis(r.jenis) + '">' + escapeHtml(r.jenis.replace('_', ' ')) + '</span></td>' +
             '<td>' + escapeHtml(r.jamDatang || '-') + '</td>' +
             '<td>' + telatHtml + '</td>' +
@@ -1892,6 +1904,7 @@
     loadAdminKoreksiQueue();
     loadAdminIzinQueue();
     loadPotonganForm();
+    if (typeof loadHariLiburManager === 'function') loadHariLiburManager();
     const tbody = document.getElementById('adminRekapBody');
     tbody.innerHTML = '<tr><td colspan="9" class="text-muted">Memuat...</td></tr>';
     const filter = {
@@ -1921,6 +1934,7 @@
         document.getElementById('barInfo').style.width = ((other / tot) * 100).toFixed(1) + '%';
         document.getElementById('barErr').style.width = (((sm.belumAbsen || 0) / tot) * 100).toFixed(1) + '%';
 
+        if (typeof renderHariLiburBanner === "function") renderHariLiburBanner(res.todayDayInfo, res.nonWorkingDaysInRange || []);
         if (typeof renderBelumAbsenCard === "function") renderBelumAbsenCard(res.belumAbsenList || []);
         if (typeof renderPotonganRekap === "function") renderPotonganRekap(res.rekapPotongan || [], (res.summaryToday && res.summaryToday.totalPotonganRp) || 0);
         STATE.lastAdminRecords = res.records || [];
@@ -1955,13 +1969,13 @@
       showToast('Tidak ada data untuk diekspor.', 'err');
       return;
     }
-    const headers = ['Tanggal', 'NIP', 'Nama', 'Jabatan', 'Jenis', 'Jam Datang', 'Jarak Datang (m)', 'Status Telat', 'Menit Telat', 'Menit Telat Kena', 'Potongan (Rp)', 'Jam Pulang', 'Jarak Pulang (m)', 'Lama Jam Kerja', 'Status', 'Catatan'];
+    const headers = ['Tanggal', 'Jenis Hari', 'NIP', 'Nama', 'Jabatan', 'Jenis', 'Jam Datang', 'Jarak Datang (m)', 'Status Telat', 'Menit Telat', 'Menit Telat Kena', 'Potongan (Rp)', 'Jam Pulang', 'Jarak Pulang (m)', 'Lama Jam Kerja', 'Status', 'Catatan'];
     const rows = STATE.lastAdminRecords.map(r => [
-      r.tanggal, r.nip, r.nama, r.jabatan, r.jenis, r.jamDatang, r.jarakDatang,
+      r.tanggal, r.labelHari || 'Hari Kerja', r.nip, r.nama, r.jabatan, r.jenis, r.jamDatang, r.jarakDatang,
       r.statusTelat, r.menitTelat, r.menitTelatKena || 0, r.potonganRp || 0, r.jamPulang, r.jarakPulang, r.lamaJamKerja, r.statusAbsen, r.catatan
     ].map(v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"').join(','));
     const csv = headers.join(',') + '\n' + rows.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'rekap_absensi_' + (document.getElementById('fltStart').value || 'all') + '.csv';
@@ -2737,7 +2751,8 @@
         listEl.innerHTML = pending.map(function(k) {
           return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #fcd34d;">' +
             '<div><strong>' + escapeHtml(k.nama) + '</strong> (' + escapeHtml(k.tanggal) + ' • ' + escapeHtml(k.jenis) + ')<br>' +
-            '<span class="text-muted">Datang: ' + escapeHtml(k.jamDatang || '-') + ' → Ajukan Pulang: <strong>' + escapeHtml(k.jamPulangDiajukan) + '</strong> • "' + escapeHtml(k.alasan) + '"</span></div>' +
+            '<span class="text-muted">Datang: ' + escapeHtml(k.jamDatang || '-') + ' → Ajukan Pulang: <strong>' + escapeHtml(k.jamPulangDiajukan) + '</strong></span><br>' +
+            '<span style="display:inline-block;margin-top:2px;color:#1e293b;"><strong>Alasan:</strong> ' + escapeHtml(k.alasan || '(tidak diisi)') + '</span></div>' +
             '<div style="display:flex;gap:6px;">' +
               '<button type="button" class="btn-primary btn-sm" onclick="decideKoreksi(\'' + escapeHtml(k.id) + '\', \'SETUJUI\')">Setujui</button>' +
               '<button type="button" class="btn-outline btn-sm" onclick="decideKoreksi(\'' + escapeHtml(k.id) + '\', \'TOLAK\')">Tolak</button>' +
@@ -2889,6 +2904,73 @@
           .processPengajuanIzin(STATE.token, idIzin, decision, note);
       }
     );
+  }
+
+
+  function renderHariLiburBanner(todayInfo, rangeList) {
+    const el = document.getElementById('hariLiburBanner');
+    if (!el) return;
+    const parts = [];
+    if (todayInfo && todayInfo.isLibur) {
+      parts.push('<strong>Hari ini (' + escapeHtml(todayInfo.labelHari) + '):</strong> Pegawai tidak dihitung sebagai <em>Belum Absen / Tanpa Keterangan</em>.');
+    }
+    if (Array.isArray(rangeList) && rangeList.length) {
+      const chips = rangeList.slice(0, 14).map(function(d) {
+        const cls = d.tipeHari === 'MINGGU' ? 'b-err' : 'b-violet';
+        return '<span class="badge ' + cls + '" style="margin:2px 4px 0 0;display:inline-block;">' + escapeHtml(d.tanggal + ' • ' + (d.tipeHari === 'MINGGU' ? 'Minggu' : d.labelHari)) + '</span>';
+      }).join('');
+      const more = rangeList.length > 14 ? ' <span class="text-sm text-muted">+' + (rangeList.length - 14) + ' lainnya</span>' : '';
+      parts.push('<div style="margin-top:' + (parts.length ? '6px' : '0') + ';"><strong>Hari Minggu / Libur pada rentang filter:</strong><br>' + chips + more + '</div>');
+    }
+    if (!parts.length) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    el.classList.remove('hidden');
+    el.innerHTML = parts.join('');
+  }
+
+  function loadHariLiburManager() {
+    const wrap = document.getElementById('liburListWrap');
+    if (!wrap) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.ok) { wrap.textContent = (res && res.message) || 'Gagal memuat hari libur.'; return; }
+        const list = res.data || [];
+        if (!list.length) { wrap.textContent = 'Belum ada hari libur nasional/cuti bersama yang ditambahkan. (Hari Minggu sudah otomatis.)'; return; }
+        wrap.innerHTML = list.map(function(item) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #cbd5e1;">' +
+            '<div><strong>' + escapeHtml(item.tanggal) + '</strong> — ' + escapeHtml(item.keterangan) + '</div>' +
+            '<button type="button" class="btn-outline btn-sm" onclick="removeHariLibur(\'' + escapeHtml(item.tanggal) + '\')">Hapus</button>' +
+          '</div>';
+        }).join('');
+      })
+      .getHariLiburList(STATE.token);
+  }
+
+  function addHariLibur() {
+    const tgl = (document.getElementById('liburTgl').value || '').trim();
+    const ket = (document.getElementById('liburKet').value || '').trim();
+    if (!tgl) { showToast('Pilih tanggal hari libur terlebih dahulu.', 'err'); return; }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message || (res.ok ? 'Tersimpan.' : 'Gagal.'), res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          document.getElementById('liburKet').value = '';
+          loadHariLiburManager();
+        }
+      })
+      .saveHariLibur(STATE.token, tgl, ket);
+  }
+
+  function removeHariLibur(tgl) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message || (res.ok ? 'Dihapus.' : 'Gagal.'), res.ok ? 'ok' : 'err');
+        if (res.ok) loadHariLiburManager();
+      })
+      .deleteHariLibur(STATE.token, tgl);
   }
 
   function renderBelumAbsenCard(list) {
